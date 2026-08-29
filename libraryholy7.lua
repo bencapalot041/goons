@@ -634,6 +634,9 @@ local Templates = {
         PickerWorlds = {},
         PickerRarities = {},
         PickerSorts = {},
+        PickerShowWorld = true,
+        PickerShowRarity = true,
+        PickerShowSort = true,
         CurrentWorld = nil,
         GetLiveStock = nil,
         OnPickerStateChanged = nil,
@@ -9265,7 +9268,7 @@ function DropdownPicker:Create()
         Parent = self.Panel,
     })
 
-    New("UIGridLayout", {
+    self.FilterLayout = New("UIGridLayout", {
         CellPadding = UDim2.fromOffset(6, 0),
         CellSize = UDim2.new(1 / 3, -4, 1, 0),
         FillDirectionMaxCells = 3,
@@ -10027,6 +10030,23 @@ function DropdownPicker:UpdateFilterButtons()
     local Rich =
         Info.RichPicker == true
 
+    local ShowWorld =
+        Rich
+        and Info.PickerShowWorld ~= false
+
+    local ShowRarity =
+        Rich
+        and Info.PickerShowRarity ~= false
+
+    local ShowSort =
+        Rich
+        and Info.PickerShowSort ~= false
+
+    local FilterCount =
+        (ShowWorld and 1 or 0)
+        + (ShowRarity and 1 or 0)
+        + (ShowSort and 1 or 0)
+
     local State =
         self:NormalizePickerState()
 
@@ -10043,7 +10063,36 @@ function DropdownPicker:UpdateFilterButtons()
         and MasterValue ~= nil
 
     self.FilterToolbar.Visible =
-        Rich
+        FilterCount > 0
+
+    self.WorldButton.Visible =
+        ShowWorld
+
+    self.RarityButton.Visible =
+        ShowRarity
+
+    self.SortButton.Visible =
+        ShowSort
+
+    if self.FilterLayout then
+
+        self.FilterLayout.CellSize =
+            UDim2.new(
+                1 / math.max(
+                    FilterCount,
+                    1
+                ),
+                -4,
+                1,
+                0
+            )
+
+        self.FilterLayout.FillDirectionMaxCells =
+            math.max(
+                FilterCount,
+                1
+            )
+    end
 
     self.WorldButton.Text =
         "World: "
@@ -10099,8 +10148,14 @@ function DropdownPicker:UpdateFilterButtons()
             or ""
         ) ~= ""
         or self.SelectedOnly
-        or State.World ~= "All Worlds"
-        or State.Rarity ~= "All Rarities"
+        or (
+            ShowWorld
+            and State.World ~= "All Worlds"
+        )
+        or (
+            ShowRarity
+            and State.Rarity ~= "All Rarities"
+        )
 
     self.ClearButton.Text =
         HasFilters
@@ -11086,6 +11141,26 @@ function DropdownPicker:Open(Config)
     local Rich =
         Config.Info.RichPicker == true
 
+    local ShowWorld =
+        Rich
+        and Config.Info.PickerShowWorld ~= false
+
+    local ShowRarity =
+        Rich
+        and Config.Info.PickerShowRarity ~= false
+
+    local ShowSort =
+        Rich
+        and Config.Info.PickerShowSort ~= false
+
+    local FilterCount =
+        (ShowWorld and 1 or 0)
+        + (ShowRarity and 1 or 0)
+        + (ShowSort and 1 or 0)
+
+    local HasFilterToolbar =
+        FilterCount > 0
+
     self:SetDraftFromDropdown()
 
     self.MasterButton.Visible =
@@ -11093,7 +11168,36 @@ function DropdownPicker:Open(Config)
         and Config.Info.MasterValue ~= nil
 
     self.FilterToolbar.Visible =
-        Rich
+        HasFilterToolbar
+
+    self.WorldButton.Visible =
+        ShowWorld
+
+    self.RarityButton.Visible =
+        ShowRarity
+
+    self.SortButton.Visible =
+        ShowSort
+
+    if self.FilterLayout then
+
+        self.FilterLayout.CellSize =
+            UDim2.new(
+                1 / math.max(
+                    FilterCount,
+                    1
+                ),
+                -4,
+                1,
+                0
+            )
+
+        self.FilterLayout.FillDirectionMaxCells =
+            math.max(
+                FilterCount,
+                1
+            )
+    end
 
     self.Toolbar.Position =
         Rich
@@ -11108,9 +11212,16 @@ function DropdownPicker:Open(Config)
 
     self.GridHolder.Position =
         Rich
-        and UDim2.fromOffset(
-            12,
-            208
+        and (
+            HasFilterToolbar
+            and UDim2.fromOffset(
+                12,
+                208
+            )
+            or UDim2.fromOffset(
+                12,
+                170
+            )
         )
         or UDim2.fromOffset(
             12,
@@ -11119,11 +11230,20 @@ function DropdownPicker:Open(Config)
 
     self.GridHolder.Size =
         Rich
-        and UDim2.new(
-            1,
-            -24,
-            1,
-            -266
+        and (
+            HasFilterToolbar
+            and UDim2.new(
+                1,
+                -24,
+                1,
+                -266
+            )
+            or UDim2.new(
+                1,
+                -24,
+                1,
+                -228
+            )
         )
         or UDim2.new(
             1,
